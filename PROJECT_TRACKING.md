@@ -47,13 +47,14 @@ Decision: no data migration. The PDF folder was never mounted in the rootful con
 - [ ] R3: loopback-only already default; close port 8888, `DJANGO_HTTPS=1`, drop the CSRF origin for `:8888`, remove the rootful and Docker playbooks and Makefile targets
 
 ### U01 / PostgreSQL (2026-11-08)
-- [x] PD1/PD2: storage relocated to `/u01/data/parts-db`, comparison identical, old home-folder copies kept for rollback (owner removes them)
+- [x] PD1/PD2: storage relocated to `/u01/data/parts-db`, comparison identical; old home-folder copies and `parts-db.attempt1` later removed by the owner
 - [x] PD3: PostgreSQL support in the app (settings contract, backups, fingerprint, ordering, `make test-pg`)
 - [x] PD4: cutover to PostgreSQL; fingerprints identical before and after; PostgreSQL backup archives written; owner's checks passed; SQLite moved to `legacy-sqlite/`
-- [ ] Reboot test after the cutover (owner)
-- [ ] Restore drill on PostgreSQL via the platform's U3 tools (the app role has no CREATEDB, ADR 0003 decision 15)
-- [ ] Confirm the platform's nightly dump of `partsdb` appears under `/u01/data/backups/postgres/partsdb/`
-- [ ] Owner may remove `legacy-sqlite/db.sqlite3` after 2026-11-22
+- [x] Reboot test after the cutover (owner)
+- [x] Restore drill on PostgreSQL via the platform's tools: `DRILL_OK` 2026-11-08 and 2026-11-13 (from the offsite copy), 16 tables
+- [x] Platform's nightly dump of `partsdb` under `/u01/data/backups/postgres/partsdb/` (by its timer, first seen 2026-11-13); soak 2026-11-13 to 2026-11-20 passed
+- [ ] Owner may remove `legacy-sqlite/db.sqlite3` (allowed since 2026-11-22)
+- [ ] Follow-up: move `StartLimitIntervalSec=0` from `[Service]` to `[Unit]` in both unit templates (ADR 0003 "Close-out")
 
 ## Next increments
 
