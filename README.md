@@ -1,5 +1,10 @@
 # Parts DB (minimal Django app)
 
+> **Retired on 2026-11-30, replaced by Part-DB.** This app is no longer deployed or maintained. Its server units,
+> container images, data folders, database, role and secret have been removed, and the gateway no longer routes
+> `/parts-db`. The code below is kept for reference only; the repository is to be archived. See
+> [ADR 0004](docs/adr/0004-retire-parts-db.md).
+
 Local single-user Django app for tracking electronic parts in one flat table so you can quickly answer:
 
 > Do I already have this part, and where is it?

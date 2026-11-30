@@ -1,6 +1,6 @@
 # ADR 0003: Storage on /u01 and PostgreSQL
 
-Status: accepted. Storage moved to /u01 on 2026-11-08 (PD2); PostgreSQL cutover done on 2026-11-08 (PD4). The reboot test after the cutover is still open.
+Status: accepted. Storage moved to /u01 on 2026-11-08 (PD2); PostgreSQL cutover done on 2026-11-08 (PD4). The reboot test after the cutover is still open. Superseded on 2026-11-30: the app was retired (ADR 0004).
 
 ## Context
 parts-db runs as the rootless Quadlet container `parts-db-web` of `homeapps`, with SQLite, the PDF originals and the backups under `/home/homeapps/parts-db/{data,media,backups}` on the eMMC (27 GB root partition, 17 GB free). A 1 TB disk is mounted at `/u01`. The platform (`cornil-gateway`) runs a shared PostgreSQL 17 container with the `db` network and the secret `partsdb-db-password`. The shared contract v1 (`docs/prompts/PARTSDB-U01-POSTGRES.md`) fixes the layout, the settings and the unit lines.
