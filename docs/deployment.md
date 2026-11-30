@@ -40,7 +40,7 @@ Steps (phase PD2, run by the owner and Claude together):
 1. Before the move, the playbooks still need the old layout: add `EXTRA="-e use_u01=false"` to `make status`, `make backup-now`, `make fetch-backup` (and to `make deploy` if you deploy before moving).
 2. `make relocate-storage`. It checks everything first (disk mounted, old folders present, new folders empty) and changes nothing if a check fails. Then it stops the app, takes a verified backup (`pre-relocate`), **copies** data, media and backups with `cp -a` (never deleting), compares the file lists and the SHA-256 of every file, and shows you the result (file counts and sizes, never contents). Only when you type `SWITCH` does it point the app at the new folders, write the marker and start. If you do not confirm, or anything fails, the app is started again on the old folders.
 3. Afterwards the old folders stay in `~/parts-db/{data,media,backups}` untouched ("kept for rollback"). The report shows how much space they hold. You decide when to remove them; this repository never does.
-4. Undo: `make rollback-storage` (asks for `ROLLBACK`, takes a safety backup first, points the app at the old folders). Changes made after the move exist only on `/u01`; the safety backup holds them.
+4. Undo: `make rollback-storage` (since the owner removed the old home-folder copies after PD4 there is nothing left to roll back to, and it refuses; ADR 0003 "Close-out") (asks for `ROLLBACK`, takes a safety backup first, points the app at the old folders). Changes made after the move exist only on `/u01`; the safety backup holds them.
 5. After a rollback, `make deploy` needs `EXTRA="-e use_u01=false"` until you decide again.
 
 Why a marker file and two switches: `use_u01` in the variables says where the files should be, the marker says where they are. Deploys stop if they disagree, so a routine deploy can never silently point the app at an empty folder.
@@ -68,8 +68,9 @@ Commit, then `make deploy`. It takes a verified pre-deploy backup (when a databa
 `make rollback` puts the previous image back (data untouched). If a failed release changed the database in a way the old code cannot read: `make rollback BACKUP=backup-<time>-pre-deploy.tar.gz`. Before the gateway switch, rolling back to the old rootful instance is simply not switching the gateway upstream: it is still running.
 
 ## Moved to PostgreSQL (2026-11-08)
+Status 2026-11-29: closed out. Reboot test, restore drill (`DRILL_OK`, 16 tables) and the platform's nightly dump are all proven; see ADR 0003 "Close-out".
 - The app runs on the shared PostgreSQL (`use_postgres=true` is a host variable in the ignored `infra/inventory.ini`; not in `all.yml`, where the group file would override it).
-- The old SQLite file is at `/u01/data/parts-db/legacy-sqlite/db.sqlite3`, untouched since the final backup. It may be removed by the owner after **2026-11-22** (14 days): `rm /u01/data/parts-db/legacy-sqlite/db.sqlite3` as `homeapps`. Not run by anyone else.
+- The old SQLite file is at `/u01/data/parts-db/legacy-sqlite/db.sqlite3`, untouched since the final backup. It may be removed by the owner since **2026-11-22** (14 days have passed): `rm /u01/data/parts-db/legacy-sqlite/db.sqlite3` as `homeapps`. Not run by anyone else.
 - Rollback to SQLite (rehearsed with `--check` only): move the file back with `mv /u01/data/parts-db/legacy-sqlite/db.sqlite3 /u01/data/parts-db/data/`, set `use_postgres=false`, `make deploy`. Data written after the cutover stays only in PostgreSQL.
 - The one-time move used `migrate`, `dump_exact`, `loaddata`, a sequence reset and `data_fingerprint` on both sides. Do not use plain `dumpdata`: it cuts timestamps to milliseconds.
 - `make restore-drill` and the swap of `make restore` need `CREATEDB`, which the `partsdb` role deliberately lacks. Use the platform's restore tools (cornil-gateway).
